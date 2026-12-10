@@ -2,7 +2,6 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export UV_CACHE_DIR="$PWD/.cache/uv"
-export YOLO_CONFIG_DIR="$PWD/.cache/ultralytics"
 export PYTHONNOUSERSITE=1
 unset PYTHONPATH PYTHONHOME
 PYTHON_FOR_ROCM10_PY314="${PYTHON_FOR_ROCM10_PY314:-$HOME/.local/share/uv/python/cpython-3.14.3-linux-x86_64-gnu/bin/python3.14}"
@@ -25,7 +24,7 @@ import importlib.metadata as m
 import json
 from pathlib import Path
 import sys
-import torch, torchvision, ultralytics
+import torch, torchvision
 assert sys.version_info[:2] == (3, 14), sys.version
 assert torch.__version__ == '2.13.0+rocm10.2.0', torch.__version__
 assert torchvision.__version__ == '0.28.0+rocm10.2.0', torchvision.__version__
@@ -35,5 +34,5 @@ Path('results').mkdir(exist_ok=True)
 Path('results/packages-rocm102-py314.json').write_text(json.dumps(dict(
     python=sys.version, executable=sys.executable, torch_file=torch.__file__, hip=torch.version.hip,
     packages=sorted((d.metadata['Name'],d.version) for d in m.distributions())), indent=2))
-print('ROCm 10.2 environment ready:', torch.__version__, torchvision.__version__, ultralytics.__version__)
+print('ROCm 10.2 environment ready:', torch.__version__, torchvision.__version__)
 PY

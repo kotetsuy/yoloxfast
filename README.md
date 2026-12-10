@@ -1,5 +1,8 @@
 # yolofast: ONNX量子化・NPU評価ツール
 
+YOLOX-Tiny（416×416）の開発・実行手順は [YOLOX.md](YOLOX.md) を参照してください。
+以下にはベースリポジトリのYOLO26向け手順と実験記録を掲載しています。
+
 640×640、batch=1の外部ONNXモデルに対する出力分離、AMD Quark A16W8量子化、
 INT16入力変換、Ryzen AI NPU測定、COCO評価のスクリプトです。
 モデル重み、Ultralyticsのソース、SDK、画像データセットは含みません。
