@@ -1,5 +1,31 @@
 # YOLOX-Tiny 416×416
 
+## ONNX 変換・量子化・NPU 用モデル作成
+
+YOLOX-Tiny 416×416 は、公式 FP32 ONNX の `models/yolox_tiny.onnx` を出発点とする。
+
+| 工程 | スクリプト | 入力と出力 |
+| --- | --- | --- |
+| A8W8・A16W8 量子化 | [benchmarks/build_yolox_npu.py](benchmarks/build_yolox_npu.py) の `quantize` | FP32 ONNX と校正データを入力し、`--precision a8w8` または `--precision a16w8` で QDQ ONNX を生成する |
+| NPU 用 ONNX の作成 | 同じスクリプトの `compile` | A8W8・A16W8 は量子化済み ONNX、BF16 は元の FP32 ONNX を入力し、Ryzen AI の `EPContext` を埋め込んだ ONNX を生成する |
+
+### YOLO26n の .pt から ONNX への変換
+
+| 用途 | スクリプト | 入力と出力 |
+| --- | --- | --- |
+| 640×640 の NPU 向け変換元 | `~/yolofast/benchmarks/export_npu.py` | `models/yolo26n.pt` → `models/npu/yolo26n-640.onnx` |
+| 448×448 の MIGraphX 用モデル | `~/yolofast/scripts/export_migraphx.sh` | `models/yolo26n.pt` → FP32 と FP16 の ONNX をそれぞれ直接出力 |
+
+### YOLO26n の NPU 用 ONNX 作成
+
+640×640 の FP32 ONNX は、`yoloxfast` で次の順に処理する。
+
+1. 検出ヘッドの出力を分離する。 [benchmarks/prepare_npu_split.py](benchmarks/prepare_npu_split.py)
+2. 校正画像を使って、分離済み ONNX を A16W8 に量子化する。README の実行例では `--per-channel` を指定する。 [benchmarks/quantize_npu.py](benchmarks/quantize_npu.py)
+3. 量子化済み ONNX の入力を INT16 に変更し、入力量子化パラメータを JSON に保存する。 [benchmarks/prepare_npu_int16.py](benchmarks/prepare_npu_int16.py)
+
+各工程の引数は [README.md の手順](README.md#手順) に記載している。448×448 のデモ用モデルは、`~/yolodemo/create_models.sh` が `~/yolodemo/scripts/prepare_models.py` の `export → split → quant → int16` を順に実行して生成する。
+
 作業ディレクトリは `~/yoloxfast`、ベースは `yolofast_pub`。開発ホストは Ubuntu 26.04、NPU 開発は Ryzen AI Software 1.9.0 と Python 3.12、最終実行は Ryzen AI Software 1.8.0 と Python 3.12 を使う。GPU の検証対象は ROCm 10.2 とする。YOLOX の実行と評価に Ultralytics や PyTorch のインストールは不要。プロジェクトコードは Apache 2.0 で、SDK と画像はそれぞれの利用条件に従う。
 
 ## モデルと入出力
